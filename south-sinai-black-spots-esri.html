@@ -1,0 +1,153 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>النقاط السوداء على طرق جنوب سيناء</title>
+<meta name="claude:search" content="لوحة مؤشرات عربية للنقاط السوداء لحوادث السيارات على طرق جنوب سيناء، بفلاتر وخريطة تقريبية ورسوم وجدول تفصيلي. Road accident black spots dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf1;--card:#fff;--ink:#17222e;--mut:#5b6b7a;--blue:#104c80;--red:#c62828;--amb:#b7791f;--line:#d5dde5;--land:#efe8d8;--sea:#cfe6f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f161d;--card:#18222c;--ink:#e8eef4;--mut:#9fb0c0;--line:#2c3a48;--land:#3a362b;--sea:#15334a;--red:#ef6a6a;--amb:#e0a84a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f161d;--card:#18222c;--ink:#e8eef4;--mut:#9fb0c0;--line:#2c3a48;--land:#3a362b;--sea:#15334a;--red:#ef6a6a;--amb:#e0a84a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
+header{background:var(--blue);color:#fff;text-align:center;padding:12px}h1{margin:0;font-size:1.5rem}h2{margin:0 0 8px;font-size:1.05rem;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);padding:12px;min-width:0}
+.row{display:grid;gap:10px;margin-top:10px}.k{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.m{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.k .card{text-align:center}.k b{display:block;font-size:2.6rem;line-height:1.3;color:var(--red)}
+select,input,button{font:inherit;padding:6px 10px;background:var(--card);color:var(--ink);border:1px solid var(--line);width:100%}button{cursor:pointer}
+.bar{display:grid;grid-template-columns:130px 1fr 24px;gap:8px;align-items:center;margin:6px 0;cursor:pointer;background:none;border:0;padding:0;text-align:right;font-size:.85rem}
+.bar i{display:block;height:18px;background:var(--blue)}.bar.on{font-weight:800}.bar.on i{background:var(--red)}
+svg{width:100%;height:auto;background:var(--sea)}.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:760px}td,th{border-bottom:1px solid var(--line);padding:7px;text-align:right;vertical-align:top}th{background:var(--blue);color:#fff}
+tr.sel{outline:2px solid var(--red)}.w{color:var(--amb);font-weight:700}a{color:inherit}p{margin:6px 0;font-size:.85rem;color:var(--mut)}li{margin-bottom:6px}
+.wide{grid-column:1/-1}#map{height:480px;background:var(--sea);direction:ltr}
+#kpi{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+#kpi .card{border-top:5px solid var(--a);border-radius:10px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;box-shadow:0 2px 6px #0002}
+#kpi b{color:var(--a);font-size:2.7rem}#kpi small{color:var(--mut)}#kpi .t{font-weight:700}#kpi .em{font-size:1.4rem;line-height:2.6;color:var(--a)}
+.pop{direction:rtl;text-align:right;font-family:Cairo,Tahoma,sans-serif}
+.split{grid-template-columns:1fr 1fr;align-items:stretch}
+#kpi{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+#kpi .card:first-child{grid-column:1/-1}
+.mapcard{display:flex;flex-direction:column}.mapcard #map{flex:1;height:auto;min-height:520px}
+@media(max-width:800px){.split{grid-template-columns:1fr}}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 13px/22px Cairo,sans-serif;text-align:center;box-shadow:0 0 6px #000}
+.lbl{direction:rtl;font-family:Cairo,Tahoma,sans-serif;font-size:11px;font-weight:700}
+#kpi button.card{border-width:5px 1px 1px;cursor:pointer;color:var(--ink)}#kpi .card.on{background:var(--a);color:#fff}#kpi .card.on b,#kpi .card.on small{color:#fff}#kpi .card.hit{outline:4px solid var(--a)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px;font-size:.85rem}.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:4px}.leg input{width:auto}
+body{max-width:1200px;margin:0 auto;font-size:17px}h2{font-size:1.3rem}
+.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#kpi{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;align-content:stretch;gap:8px}
+#kpi .card:first-child{grid-column:auto}
+#kpi button.card{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:8px;padding:6px 10px;min-height:78px;border-width:1px;border-right:6px solid var(--a);border-radius:8px;text-align:right}
+#kpi .t{grid-column:1;font-size:1.05rem;line-height:1.4}#kpi b{grid-column:2;grid-row:1/3;font-size:2.1rem;line-height:1}#kpi small{grid-column:1;font-size:.85rem}
+.mapcard{padding:8px}.mapcard #map{flex:none;height:380px;min-height:0}
+.bar{font-size:1rem}.leg,p,#note{font-size:.95rem}.lbl{font-size:14px}.pop{font-size:14px}.dot{font-size:15px}
+@media(max-width:800px){.split{grid-template-columns:1fr}}
+@media(max-width:420px){#kpi{grid-template-columns:1fr}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tools button{width:auto;border-radius:6px;font-weight:700}.tools .on{background:var(--blue);color:#fff}
+.mapcard:fullscreen{overflow:auto}.mapcard:fullscreen #map{height:80vh}.leaflet-control-layers{direction:rtl;color:#222}
+.bub{border-radius:50%;background:#c62828d9;border:3px solid #ffd600;color:#fff;font:800 20px Cairo,sans-serif;display:flex;align-items:center;justify-content:center}
+.dot{animation:pl 2s infinite}@keyframes pl{50%{box-shadow:0 0 0 8px #ffd60066}}.dot:hover{transform:scale(1.35)}@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.lbl{font-size:10px;padding:1px 4px}
+body{max-width:none;width:100%;margin:0;padding:8px}
+@media(min-width:801px){.split{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.mapcard #map{flex:1;height:auto;min-height:max(420px,calc(100vh - 340px))}
+.mapcard:fullscreen #map{flex:none;height:80vh}}
+.tools{gap:4px;margin-bottom:6px}.tools button{flex:1 1 0;min-width:max-content;font-size:.75rem;padding:3px 6px;line-height:1.5}
+.mapcard h2{font-size:1.05rem;margin-bottom:6px}.mapcard p,.leg{font-size:.75rem;margin:4px 0 0}.leg{gap:8px}
+.leaflet-control-layers{font-size:11px}
+.row{gap:8px;margin-top:8px}header{padding:6px}h1{font-size:1.35rem}
+@media(min-width:801px){.mapcard #map{min-height:max(420px,calc(100vh - 290px))}}
+header{width:fit-content;max-width:100%;margin:0 auto;padding:4px 28px;border-radius:8px}h1{font-size:1.2rem}
+#bc,#bh{max-width:100%}
+.bar{font-size:.82rem;font-weight:700;line-height:1.35;margin:2px 0;gap:6px;grid-template-columns:140px 1fr 20px}.bar i{height:11px;border-radius:3px}
+#bc+p,#bh+p{font-size:.7rem}
+.card:has(#bc) h2,.card:has(#bh) h2{font-size:1rem;margin-bottom:4px}.card:has(#bc),.card:has(#bh){padding:8px 12px}
+@media(min-width:801px){.split{grid-template-columns:minmax(290px,3fr) minmax(0,7fr)}
+#kpi{gap:6px}
+#kpi button.card{display:flex;flex-direction:column;justify-content:center;text-align:center;gap:2px;padding:4px}
+#kpi .t{font-size:1rem}#kpi b{font-size:2rem}#kpi small{font-size:.8rem}}
+@media(min-width:801px){.split{grid-template-columns:minmax(330px,3fr) minmax(0,7fr)}
+.side{display:flex;flex-direction:column;min-width:0}
+.side .row.m{grid-template-columns:1fr;gap:6px;margin-top:6px}
+#kpi{grid-auto-rows:auto}
+#kpi button.card{min-height:0;height:82px;gap:0;padding:2px}
+#kpi .t{font-size:.95rem}#kpi b{font-size:1.8rem;line-height:1.25}#kpi small{font-size:.75rem;line-height:1.2}
+.mapcard #map{min-height:520px}}
+.side .bar{margin:0;font-size:.8rem}.side h2{margin-bottom:2px}.side #bh+p{display:none}
+@media(min-width:801px){#kpi button.card{height:72px}#kpi small{line-height:1}
+.row.k.card{padding:6px}.row.k.card select,.row.k.card input,.row.k.card button{padding:2px 8px}
+.side .card{padding:4px 12px}}
+@media(min-width:1200px){.split{grid-template-columns:minmax(0,11fr) minmax(0,9fr)}
+.side{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+.side .row.m{margin:0;display:flex;flex-direction:column;gap:8px}.side .row.m .card{flex:1}
+#kpi{grid-auto-rows:1fr;align-content:stretch}#kpi button.card{height:auto;min-height:72px}
+.side .bar{grid-template-columns:160px 1fr 18px}
+.mapcard #map{min-height:480px}}
+</style></head><body>
+<header><h1>النقاط السوداء على طرق محافظة جنوب سيناء</h1></header>
+<div class="row k card">
+<select id="c" aria-label="المدينة"></select><select id="r" aria-label="الطريق"></select><select id="h" aria-label="نوع الخطر"></select><input id="q" placeholder="بحث في اسم أو وصف النقطة"><button id="x">مسح الفلاتر</button></div>
+<div class="row split"><div class="side"><div id="kpi"></div>
+<div class="row m">
+<div class="card"><h2>النقاط حسب المدينة</h2><div id="bc"></div></div>
+<div class="card"><h2>أسباب الخطورة</h2><div id="bh"></div><p>قد تحمل النقطة الواحدة أكثر من سبب.</p></div></div></div>
+<div class="card mapcard"><h2>خريطة المواقع</h2><div class="tools"><button id="mp" class="on">عرض النقاط</button><button id="mc">تجميع حسب المدينة</button><button id="prev">السابق</button><button id="next">النقطة التالية</button><button id="all">كل المحافظة</button><button id="full">ملء الشاشة</button></div><div id="map" dir="ltr"></div><div class="leg"><span><i style="background:#e00000"></i>منحنيات</span><span><i style="background:#ff8c00"></i>غياب الفاصل</span><span><i style="background:#f2c200"></i>تقاطعات</span><span><i style="background:#1e6fd0"></i>توسعة</span><span><i style="background:#8e44ad"></i>مشاة</span><label><input type="checkbox" id="lab"> إظهار البيانات</label></div></div></div>
+<script>
+const I='الطريق الدولي',S='الطريق الساحلي';
+const H={v:'منحنيات خطرة',s:'غياب الفاصل أو الحواجز',j:'تقاطعات وفتحات عشوائية',w:'يحتاج توسعة ورفع كفاءة',a:'خروج الإبل',p:'عبور مشاة'};
+// م، مدينة، اسم، طريق، وصف، أسباب، Y، X، ملاحظة
+const D=[
+[1,'رأس سدر – شرم الشيخ','الطريق الدولي الجديد',I,'خروج الإبل على الطريق لعدم استكمال الحاجز الخرساني','as',27.9158,32.7178,'الإحداثي يقع بعيدًا عن الطريق'],
+[2,'رأس سدر','ملفات مناطق رأس سدر - أبوصويرة - أبورديس',S,'٢٥ منحنى تنعدم فيها الرؤية','v',28.89337,32.70556,'الإحداثي يقع داخل خليج السويس'],
+[3,'رأس سدر','مدخل ومخرج الطريق الدولي الجديد على الساحلي بعد ٣ كم من المدينة اتجاه أبوصويرة',I,'عدم وجود فاصل حركة للمركبات','s',29.6152,32.7014],
+[4,'رأس سدر','مدخل ومخرج الطريق الدولي الجديد ٢ بجوار محطة وقود وطنية، بعد نحو ٥ كم اتجاه أبوصويرة',I,'عدم وجود فاصل حركة للمركبات','s',29.5653,32.7514],
+[5,'أبو زنيمة','معبر السيل بالكيلو ٨٧ ومنحنيات أبو زنيمة من حمام فرعون حتى مجلس المدينة بطول ٢٨ كم',S,'تحتاج إلى رفع كفاءة وتوسعة بالكامل','w',29.085,33.095],
+[6,'أبو رديس','أعلى مجرى السيل قبل كمين فيران بنحو ٣ كم (الكيلو ١٧٢ اتجاه شرم)',S,'منحنى شديد الخطورة','v',28.7059,33.3267],
+[7,'دهب','منطقة مصنع الجبس، طريق شرم/دهب بالكيلو ٥٠',I,'منحنى شديد الخطورة','v',28.99098,34.64537,'الإحداثي لا يتفق مع وصف الموقع'],
+[8,'نويبع','الصاعدة بنويبع بعد كمين سعال بطول ١٥ كم اتجاه نويبع',I,'منحنيات شديدة الخطورة','v',28.885,34.485],
+[9,'طابا','أمام كافتيريا الفيورد بعد ٦ كم من طابا هايتس اتجاه طابا',I,'منحنى شديد الخطورة','v',29.42,34.84],
+[10,'طابا','طريق شق الثعبان بمسافة ٣٥ كم اتجاه مطار النقب',I,'منحنيات شديدة الخطورة','v',29.5936,34.7759],
+[11,'سانت كاترين','طريق سعال كاترين بعد مفارق المطار بنحو ٤ كم',I,'أربعة منحنيات شديدة الخطورة','v',28.665,34.02],
+[12,'سانت كاترين','طريق فيران كاترين',I,'منحنيات شديدة الخطورة','v',28.7185,33.6184],
+[13,'أبو رديس','الكيلو ١٩٥ اتجاه شرم الشيخ',S,'منحنيات غير ملائمة للتصميم الهندسي (منحنى خطر)','v',0,0,'الإحداثي غير مكتمل في البيان'],
+[14,'أبو زنيمة','الكيلو ١١٠ اتجاه شرم الشيخ',S,'تقاطعات فرعية عمودية دون إشارات، فتحات عشوائية، ومنحنيات خطرة','jv',29.045365,33.110733],
+[15,'رأس سدر','أمام موقف شرق الدلتا ومنطقة فانتازيا',S,'تقاطعات دون إشارات، فتحات عشوائية، ونقص حواجز الأمان','js',29.8322,32.6422],
+[16,'شرم الشيخ','أمام مدخل ومخرج الرويسات','طريق داخلي','عبور مشاة','p',29.9083,34.2788,'خط العرض المكتوب خارج نطاق شرم الشيخ']];
+const $=i=>document.getElementById(i),ar=n=>n.toLocaleString('ar-EG');
+const opt=(e,all,a)=>$(e).innerHTML=`<option value="">${all}</option>`+a.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+const u=i=>[...new Set(D.map(d=>d[i]))].map(v=>[v,v]);
+opt('c','كل المدن',u(1));opt('r','كل الطرق',u(3));opt('h','كل الأسباب',Object.entries(H));
+function bars(id,sel,list,l){const m=Math.max(1,...list.map(a=>a[2]));$(id).innerHTML=list.sort((a,b)=>b[2]-a[2]).map(([v,n,c])=>`<button class="bar ${$(sel).value==v?'on':''}" data-s="${sel}" data-v="${v}"><span>${n}</span><span><i style="width:${c/m*100}%"></i></span><span>${ar(c)}</span></button>`).join('')}
+let map,layer;if(window.L){map=L.map('map').setView([28.8,33.7],8);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxZoom:17}).addTo(map);['Reference/World_Transportation','Reference/World_Boundaries_and_Places'].forEach(r=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+r+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:17}).addTo(map));layer=L.layerGroup().addTo(map);const base=n=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+n+'/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxZoom:17});const sat=L.layerGroup();map.eachLayer(l=>{if(l._url){map.removeLayer(l);sat.addLayer(l)}});sat.addTo(map);L.control.layers({'قمر صناعي':sat,'طبوغرافية':base('World_Topo_Map'),'شوارع':base('World_Street_Map')},null,{collapsed:false}).addTo(map)}else $('map').textContent='تعذر تحميل الخريطة، تأكد من الاتصال بالإنترنت';
+const COL={v:'#e00000',s:'#ff8c00',j:'#f2c200',w:'#1e6fd0',a:'#2e9d46',p:'#8e44ad'};
+const main=d=>d[5].includes('j')?'j':d[5].includes('s')&&d[0]!=1?'s':d[5][0];
+let card=0,marks={};
+const has=k=>d=>d[5].includes(k),road=r=>d=>d[3]==r;
+const CARDS=()=>[['📍','إجمالي النقاط السوداء',()=>true,'#104c80'],['↪️','منحنيات خطرة',has('v'),'#c62828'],['🚧','غياب الفاصل أو الحواجز',has('s'),'#e65100'],['✖️','تقاطعات وفتحات عشوائية',has('j'),'#b7791f'],['🛣️','الطريق الدولي',road(I),'#1e6fd0'],['🌊','الطريق الساحلي',road(S),'#0288a7'],['🏘️','طرق داخل المدن',road('طريق داخلي'),'#6a4c93'],['🚸','عبور المشاة والإبل',d=>/[pa]/.test(d[5]),'#2e7d32'],['↔️','يحتاج توسعة ورفع كفاءة',has('w'),'#00796b'],['⚠️','إحداثيات تحتاج مراجعة',d=>!!d[8],'#8d6e00']];
+const popup=d=>`<div class="pop"><b>نقطة ${ar(d[0])}: ${d[1]}</b><br>${d[2]}<br><b>الطريق:</b> ${d[3]}<br><b>الوصف:</b> ${d[4]}<br><b>السبب:</b> ${[...d[5]].map(k=>H[k]).join('، ')}<br><b>الخطورة:</b> خطرة<br><a href="https://www.google.com/maps?q=${d[6]},${d[7]}&t=k" target="_blank" rel="noopener">فتح على خرائط جوجل</a></div>`;
+function light(d){document.querySelectorAll('#kpi .card').forEach((e,i)=>e.classList.toggle('hit',!!d&&i>0&&CARDS()[i][2](d)))}
+function draw(){const c=$('c').value,r=$('r').value,h=$('h').value,q=$('q').value.trim(),C=CARDS();
+const B=D.filter(d=>(!c||d[1]==c)&&(!r||d[3]==r)&&(!h||d[5].includes(h))&&(!q||(d[2]+d[4]).includes(q))),F=B.filter(C[card][2]);
+$('kpi').innerHTML=C.map(([ic,l,f,col],i)=>{const v=B.filter(f).length;return`<button class="card ${i&&i==card?'on':''}" data-k="${i}" style="--a:${col}"><span class="t">${ic} ${l}</span><b>${ar(v)}</b><small>${i&&B.length?ar(Math.round(v/B.length*100))+'٪ من النقاط':'اضغط لعرض الكل'}</small></button>`}).join('');
+bars('bc','c',u(1).map(([v])=>[v,v,F.filter(d=>d[1]==v).length]).filter(a=>a[2]));
+bars('bh','h',Object.entries(H).map(([v,n])=>[v,n,F.filter(has(v)).length]).filter(a=>a[2]));
+if(window.L){map.closePopup();layer.clearLayers();marks={};const pts=[],lab=$('lab').checked;
+F.filter(d=>!d[8]).forEach(d=>{pts.push([d[6],d[7]]);const m=L.marker([d[6],d[7]],{icon:L.divIcon({className:'',iconSize:[26,26],html:`<div class="dot" style="background:${COL[main(d)]}">${ar(d[0])}</div>`})}).bindPopup(popup(d),{maxWidth:280}).addTo(layer);
+if(lab)m.bindTooltip(`${d[1]}: ${H[main(d)]}`,{permanent:true,direction:d[0]%2?'left':'right',offset:[d[0]%2?-12:12,0],className:'lbl'});
+m.on('popupopen',()=>light(d)).on('popupclose',()=>light());marks[d[0]]=m});
+if(mode=='city'){layer.clearLayers();marks={};const g={};F.filter(d=>!d[8]).forEach(d=>(g[d[1]]=g[d[1]]||[]).push(d));
+Object.entries(g).forEach(([n,a])=>{const at=[a.reduce((t,d)=>t+d[6],0)/a.length,a.reduce((t,d)=>t+d[7],0)/a.length],z=36+a.length*9;L.marker(at,{icon:L.divIcon({className:'',iconSize:[z,z],html:`<div class="bub" style="width:${z}px;height:${z}px">${ar(a.length)}</div>`})}).bindTooltip(n,{permanent:true,direction:'bottom',offset:[0,z/2],className:'lbl'}).on('click',()=>{$('c').value=n;setMode('pts')}).addTo(layer)})}
+if(pts.length)map.fitBounds(pts,{padding:[50,50],maxZoom:11});home=pts}
+step=-1}
+let mode='pts',step=-1,home=[];
+function setMode(m){mode=m;$('mp').classList.toggle('on',m=='pts');$('mc').classList.toggle('on',m=='city');draw()}
+function go(k){if(!window.L)return;if(mode!='pts')setMode('pts');const ids=Object.keys(marks);if(!ids.length)return;step=step<0?(k>0?0:ids.length-1):(step+k+ids.length)%ids.length;const m=marks[ids[step]];map.closePopup();map.once('moveend',()=>m.openPopup());map.flyTo(m.getLatLng(),14,{duration:1.5})}
+$('mp').onclick=()=>setMode('pts');$('mc').onclick=()=>setMode('city');$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+$('all').onclick=()=>{if(window.L&&home.length){map.closePopup();map.flyToBounds(home,{padding:[50,50],maxZoom:11})}};
+$('full').onclick=()=>{const e=document.querySelector?document.querySelector('.mapcard'):null;if(!e)return;document.fullscreenElement?document.exitFullscreen():e.requestFullscreen()};
+document.addEventListener('fullscreenchange',()=>window.L&&setTimeout(()=>map.invalidateSize(),200));
+$('lab').onchange=draw;
+document.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){const i=+k.dataset.k;card=card==i?0:i;draw()}});
+['c','r','h','q'].forEach(i=>$(i).oninput=draw);$('x').onclick=()=>{card=0;['c','r','h','q'].forEach(i=>$(i).value='');draw()};
+document.addEventListener('click',e=>{const b=e.target.closest('.bar');if(b){const s=$(b.dataset.s);s.value=s.value==b.dataset.v?'':b.dataset.v;draw()}});
+draw();
+</script></body></html>
